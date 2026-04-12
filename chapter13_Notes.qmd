@@ -1,0 +1,342 @@
+---
+title: "Chapter 13 Notes"
+subtitle: "group_by() and summarize()"
+author: "Dalialah Cruz"
+date: today 
+toc: true
+toc-depth: 2
+number-sections: true 
+format:
+  html:
+    code-fold: false
+---
+
+# Loading Packages
+
+```{r}
+library(dslabs) 
+library(dplyr)
+```
+
+
+# Counts, Center, and Spread
+
+## Data Terminology
+
+- numeric variable: stores numbers that can be measured or calculated, such as mpg, height, or test score.
+
+- categorical variable: stores labels or group names, such as state, disease, or cylinder count.
+
+- we often group by a categorical variable and then summarize a numeric variable.
+
+## Count 
+**Count:** tells you how many observations there are.
+
+- whole dataset: count means the total number of rows.
+
+- grouped data: count means the number of rows in each group.
+
+If you want to know how many cars have 4 cylinders, 6 cylinders, or 8 cylinders, you are asking for a count.
+
+##Center
+Center describes a typical value.
+
+**Mean** 
+- mean is the average
+- adds the values and divides by how many values there are.
+ex: If the mean mpg for cars with 4 cylinders is higher than the mean mpg for cars with 8 cylinders, then the 4-cylinder cars are more fuel efficient on average.
+
+**Median**
+- median is the middle value when the data are sorted
+- Median is useful when extreme values might pull the mean too high or too low
+
+##Spread 
+- Spread describes how much the values vary. 
+
+**Standard Deviation**
+- standard deviation tells you how far values tend to be from the mean.
+-  small standard deviation means the values are packed closely together.
+- large standard deviation means the values are more spread out.
+
+ex: If one cylinder group has a much larger standard deviation for mpg, that group has more variability in fuel efficiency.
+
+## Range 
+- range is the distance from the smallest value to the largest value.
+
+- Range gives a quick sense of spread, but it only uses the minimum and maximum values
+
+
+##Important ideas for CH13 
+- use count when you want to know how many rows are in a dataset or group
+
+- use mean when you want an average
+
+- use standard deviation when you want to describe spread
+
+- use a categorical variable to make groups
+
+- use a numeric variable when calculating statistics like mean or standard deviation
+
+
+# count()
+- count(): count rows for each category or combination of categories.
+- useful when you want a frequency table.
+
+SYNTAX
+
+data %>% count(variable_name)
+
+```{r}
+mtcars %>%
+  count(cyl)
+```
+The code above counts how many rows fall into each value of cyl. The result is a new table with one row per cylinder group and a column namedn` that stores the counts
+
+##count() versus length()
+- length() counts how many values are in a vector.
+- count() counts rows in a data frame for each category or combination of categories.
+
+Goal: Count cars by cylinder and sort from largest count to smallest count.
+```{r}
+mtcars %>%
+  count(cyl, sort = TRUE)
+```
+sort = TRUE arranges the results so the largest counts appear first.
+
+## Count Multiple varialbes
+Count how many cars fall into each combination of cylinder count and transmission type.
+
+```{r}
+mtcars %>%
+  count(cyl, am)
+```
+count(cyl, am) creates one row for each unique combination of cyl and am, then counts how many rows are in each combination.
+
+This is useful when one grouping variable is not enough. However, you may want to determine more than just counts for each group. In that case, you can use group_by() and summarize() instead.
+
+# summarize()
+
+use summarize() to compute summary statistics like the mean, median, etc.
+syntax: 
+**data %>% 
+    summarize(new_column_name = some_operation(column_name))**
+```{r}
+mtcars %>% 
+  summarize(mean_mpg = mean(mpg))
+```
+
+code above creates a new column called mean_mpg that contains the mean of the mpg column from the mtcars dataset.
+
+We name the new column using **new_name = calculation.**
+
+Goal: Find several summary statistics for mpg: mean, max, and count of cars.
+
+```{r}
+mtcars %>% 
+  summarize(mean_mpg = mean(mpg),
+            max_mpg = max(mpg),
+            count = n())
+```
+There is not piping %>% inside of the summarize() function. Instead, a comma , is used between the mean(), max() and n() calculations.
+
+### Reflection 
+summary() is a base R function that gives a quick overall description of an object, such as basic statistics for each variable in a data frame. summarize() from dplyr is used to create your own summary results, usually after group_by(), such as the mean or count for each group.
+
+
+# group_by()
+`group_by()` changes the behavior of summary functions.
+
+**SYNTAX**
+data %>% group_by(variable1, variable2, ...) %>% some_operation()
+
+Goal: Find the mean mpg for each cylinder count.
+
+```{r}
+cyl_means <- mtcars %>%
+  group_by(cyl) %>%
+  summarize(mean_mpg = mean(mpg))
+```
+
+group_by(cyl) splits the cars into groups based on cylinder count, and summarize() calculates mean(mpg) for each group. mean_mpg is the name of the new summary column.
+
+Notice: that we chain group_by() and summarize() together using the pipe operator %>%. This allows us to first group the data by the specified variable(s) and then apply the summary function to each group
+
+```{r}
+cyl_means
+```
+
+Grouping cars by cyl is useful because cars with different numbers of cylinders often have different fuel efficiency, so one overall average mpg would hide those differences. By grouping first, you can compare the typical mpg for 4-, 6-, and 8-cylinder cars separately.
+
+## Explicit vs. Default Naming
+
+summarize(mean(mpg)) creates a column named mean(mpg) instead of a cleaner name like mean_mpg.
+
+Goal: Find the mean mpg for each cylinder count without naming the summary column.
+
+```{r}
+mtcars %>%
+  group_by(cyl) %>%
+  summarize(mean(mpg))   
+```
+default name is the code itself. Default names can be confusing when sharing results. Naming columns makes tables clearer. Use it whenever you share results.
+
+
+# multiple statistics
+
+Goal: We can create several summary columns in one call, separated by commas.
+
+```{r}
+cyl_stats <- mtcars %>%
+  group_by(cyl) %>%
+  summarize(mean_mpg = mean(mpg),
+            sd_mpg   = sd(mpg),
+            n        = n())
+
+cyl_stats
+```
+
+n() counts rows in each group. This is similar to the function length() which counts the number of values in a vector or row in a data set. It is different from length because n() works within summarize() and counts the number of rows in each group created by group_by(). In this way, n() is like count(), but it is used within summarize(). Using n() is a quick way to see how many observations are in each group.
+
+
+# multiple variables
+
+group_by one column creates one group for each unique value. group_by two columns creates one group for each unique combination.
+
+ow many groups will group_by(cyl, am) create?
+
+Goal: Predict how many groups will be created by group_by(cyl, am) before running the code.
+
+```{r}
+unique(mtcars$cyl)
+```
+
+
+```{r}
+unique(mtcars$am)
+```
+
+Two variables with 3 and 2 unique values creates 3 x 2 = 6 groups.
+
+Goal:  Find the mean mpg for each combination of cylinder count and transmission type.
+
+```{r}
+mtcars %>%
+  group_by(cyl, am) %>%
+  summarize(avg_mpg = mean(mpg),
+            count = n())
+```
+
+- `summarise()` has regrouped the output.
+- ℹ Summaries were computed grouped by cyl and am.
+- ℹ Output is grouped by cyl.
+- ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+- ℹ Use `summarise(.by = c(cyl, am))` for per-operation grouping
+- (`?dplyr::dplyr_by`) instead.
+
+
+Comment (example): - Group 1: cyl = 4, am = 0 (4-cylinder automatic cars)
+
+Group 2: cyl = 4, am = 1 (4-cylinder manual cars)
+
+Group 3: cyl = 6, am = 0 (6-cylinder automatic cars)
+
+Group 4: cyl = 6, am = 1 (6-cylinder manual cars)
+
+Group 5: cyl = 8, am = 0 (8-cylinder automatic cars)
+
+Group 6: cyl = 8, am = 1 (8-cylinder manual cars)
+
+
+## ungroup()
+
+With two grouping vars, the default keeps the earlier group(s). With .groups = "drop" (or ungroup()), the result is not grouped.
+
+### Part A: Default behavior: keeps earlier groups
+
+Goal: Show that with two groups (cyl, gear), summarize() keeps the earlier group (cyl) by default.
+
+```{r}
+# A) Default behavior: "drop_last" (keeps earlier groups)
+cyl_gear_stats <- mtcars %>%
+  group_by(cyl, gear) %>%
+  summarize(mean_mpg = mean(mpg))   # no .groups set
+```
+```{r}
+group_vars(cyl_gear_stats)  # what groups remain?
+```
+
+```{r}
+is_grouped_df(cyl_gear_stats) # expect TRUE
+```
+
+The Default = drop_last from (cyl,gear) down to (cyl).
+
+You’ll want to be explicit when you don’t want any grouping left.
+
+
+### Part B Make it explicit inside summarize()
+
+Goal: Return a plain, ungrouped table by telling summarize() to drop all groups
+
+```{r}
+# B) Make it explicit: drop *all* groups in the result
+cyl_gear_stats_drop <- mtcars %>%
+  group_by(cyl, gear) %>%
+  summarize(mean_mpg = mean(mpg), .groups = "drop")
+```
+
+```{r}
+group_vars(cyl_gear_stats_drop)  
+```
+
+```{r}
+is_grouped_df(cyl_gear_stats_drop) 
+```
+
+ Using .groups = "drop" tells summarize() to remove all grouping after the summary operation, resulting in a plain data frame without any grouping structure.
+ 
+ 
+### Part C: Alternative: drop groups after summarizing
+
+Goal: Achieve the same ungrouped result using ungroup() after summarize()
+
+```{r}
+# C) Alternative: drop groups after summarizing
+cyl_gear_stats_ungroup <- mtcars %>%
+  group_by(cyl, gear) %>%
+  summarize(mean_mpg = mean(mpg)) %>%
+  ungroup()
+```
+
+```{r}
+group_vars(cyl_gear_stats_ungroup) 
+```
+
+
+```{r}
+is_grouped_df(cyl_gear_stats_ungroup) 
+```
+
+Using ungroup() after summarize() removes all grouping from the resulting data frame, similar to using .groups = "drop" within summarize(). Both methods achieve the same outcome of returning an ungrouped data frame.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

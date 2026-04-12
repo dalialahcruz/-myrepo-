@@ -1,0 +1,223 @@
+---
+title: "Signature Assignment"
+subtitle: "Descriptive Statistics"
+author: "Dalialah Cruz"
+date: today
+toc: true
+toc-depth: 2
+number-sections: true
+format:
+  html:
+    code-fold: true
+execute:
+  warning: false
+  message: false
+---
+
+# Part 1
+
+## Load packages
+
+```{r}
+#| eval: false
+install.packages("palmerpenguins")
+
+```
+
+I used `#| eval: false` in the code chunk that installs packages bc `installed packages()` will not render to HTML
+
+```{r}
+library(dplyr)  
+library(palmerpenguins)
+```
+
+## Load Data
+
+I load the data which contain three penguin species observed in the Palmer Archipelago, Antarctica, collected by Dr. Kristen Gorman with Palmer Station LTER. link <https://allisonhorst.github.io/palmerpenguins/reference/penguins.html>
+
+```{r}
+data("penguins")
+```
+
+## Data Types
+
+🎯 Quick view of dataset
+
+```{r}
+glimpse(penguins) 
+```
+
+glimps = has this many rows and columns classes, the data set penguins contains '{r} row
+
+```{r}
+nrow(penguins)
+```
+
+the `penguins` dataset contains `{r} nrow(penguins)`
+
+The `species` column is stored as `{r} class(penguins$species)` in R. the unique unordered values for `species` are: `{r} unique(penguins$species)`
+
+The `island` column is stored as `{r} class(penguins$island)` in R. the unique unordered values for `species` are: `{r} unique(penguins$island)`
+
+The `bill_length_mm` column is stored as `{r} class(penguins$bill_length_mm )` in R. the unique unordered values for `species` are: `{r} class(penguins$bill_length_mm )`
+
+The `bill_depth_mm` column is stored as `{r} class(penguins$bill_depth_mm)` in R. the unique unordered values for `species` are: `{r} class(penguins$bill_depth_mm)`
+
+The `flipper_length_mm` column is stored as `{r} class(penguins$ flipper_length_mm)` in R. the unique unordered values for `species` are: `{r} class(penguins$ flipper_length_mm)`
+
+The `body_mass_g` column is stored as `{r} class(penguins$body_mass_g)` in R and represents numerical data.
+
+The `sex` column is stored as `{r} class(penguins$sex)` in R. the unique unordered values for `sex` are: `{r} unique(penguins$sex)`
+
+🗣 The `year` column is stored as `{r} class(penguins$year)` in R. the values for `year` are: `{r} unique(penguins$year)`
+
+# Measures of Center {#sec-center}
+
+## Count-Based Summaries
+
+## Median
+
+## Mean
+
+## Measures of Spread
+
+# Part 3
+
+## Standard Deviation {#sec-sd}
+
+$$
+s = \sqrt{s^2} = \sqrt{\frac{\sum_{i=1}^{n}(x_i - \bar{x})^2}{n-1}}
+$$ 
+
+use `sd()` function to calculate standard deviation for **`flipper_length_mm`**
+
+```{r}
+sd(penguins$flipper_length_mm, na.rm = TRUE)
+```
+
+The standard deviation of the `flipper_length_mm,` column in the `penguins` dataset is `{r} round(sd(penguins$flipper_length_mm, na.rm = TRUE), 2)`. 
+
+::: {.callout-note}
+
+I chose the `flipper_length_mm` variable because it is a numerical measurement. The standard deviation tells me how spread out the values are around the mean. A larger standard deviation means the values vary more, while a smaller standard deviation means the values are more tightly clustered.
+
+:::
+
+::: {.callout-note}
+
+Compared with the center measures discussed in @sec-center, the standard deviation helps describe how much the values vary around the mean.
+
+:::
+
+
+## Range {#sec-range}
+
+$$
+\text{Range} = x_{(n)} - x_{(1)}
+$$
+
+calculate the range of `flipper_length_mm`. 
+
+```{r}
+penguin_range <- range(penguins$flipper_length_mm, na.rm = TRUE)
+```
+
+
+```{r}
+penguin_range
+```
+
+```{r}
+penguin_range_value <- penguin_range[2] - penguin_range[1]
+```
+
+
+```{r}
+penguin_range_value
+```
+
+- **Minimum**:{r}
+ range(penguins$flipper_length_mm, na.rm = TRUE)[1]
+ 
+```{r}
+ range(penguins$flipper_length_mm, na.rm = TRUE)[1]
+```
+ 
+ 
+-  **Maximum**: {r}
+range(penguins$flipper_length_mm, na.rm = TRUE)[2]
+
+```{r}
+range(penguins$flipper_length_mm, na.rm = TRUE)[2]
+```
+
+
+- **Range**:{r}
+diff(range(penguins$flipper_length_mm, na.rm = TRUE))
+
+```{r}
+diff(range(penguins$flipper_length_mm, na.rm = TRUE))
+```
+
+
+::: {.callout-note}
+
+Compared with the center measures discussed in @sec-center, the range gives a quick description of how far apart the smallest and largest values are.
+
+:::
+
+When rendered, @sec-center should become a section link if your earlier heading is labeled correctly.
+
+
+ The range gives a quick description of how far apart the smallest and largest values are. It is easy to calculate and understand, but it only uses two values. Because of that, one extreme value can make the range seem larger than the spread of most of the data.
+ 
+ 
+ 
+## Interquartile Range {#sec-iqr}
+
+```{r}
+iqr_value <- IQR(penguins$flipper_length_mm, na.rm = TRUE)
+```
+
+
+```{r}
+iqr_value
+```
+
+The interquartile range of the `flipper_length_mm` column in the `penguins` dataset is `{r} IQR(penguins$flipper_length_mm, na.rm = TRUE)`.
+
+The IQR describes the spread of the middle 50% of the data. It is useful because it is less affected by unusually high or low values than the full range. This makes it a strong choice when I want to describe the spread of the typical values in the dataset.
+
+Compared with the full spread described in @sec-range, the IQR focuses on the middle 50% of the data and is less affected by extreme values.
+
+
+## Five Number Summary {#sec-five}
+
+```{r}
+summary(penguins)
+```
+all of the columns 
+
+```{r}
+summary(penguins$flipper_length_mm)
+```
+
+I only piked a column. 
+
+In the `flipper_length_mm` column, the minimum value is 172, the median is 59, and the maximum is 231 The first and third quartiles show where the middle half of the data falls. This summary gives me a quick picture of both center and spread in this variable.
+
+# Early Takeaways
+
+
+For the `flipper_length_mm` variable, I think the most useful measure of spread is summary I chose this measure because it summarizes the data for column flipper_length_mm`. 
+
+
+
+#Part 4 
+
+
+
+
+
+
+

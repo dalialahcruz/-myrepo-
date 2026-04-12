@@ -1,0 +1,237 @@
+---
+title: "Chapter 11 Notes"
+subtitle: "dplyr Subsetting"
+author: "Dalialah Cruz"
+date: "Sys.Date" 
+format: html 
+  code-fold: true
+execute: 
+  warning: true
+  message: true 
+---
+# Overview 
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
+
+```{r}
+library(dslabs)
+library(dplyr)
+```
+
+## The Pipe (%>%)
+dplyr: data manipulation. Filtering rows, selecting columns, creating variables, summarizing data.
+
+use: %>% or |> to chain together multiple operations in a clear and readable way
+- read as “and then” or “goes into”
+```{r}
+mtcars %>% head()
+```
+equivalent to head(mtcars). 
+Pipe version reads like a sequence of actions: “Start with mtcars, and then show the head.” 
+- Helps avoid nested functions and keeps code in a logical order.
+
+```{r}
+mtcars %>%  # start w data 
+  head()    # shows first 6 rows  
+```
+
+
+## Select Columns 
+
+### Positive collection 
+```{r}
+select(mtcars, mpg, cyl, hp)    # keep three columns
+```
+
+Select function keeps mpg, cyl, hp columns from the dataset. Still have 6 rows but 3 columns 
+
+### Negative Selection 
+```{r}
+select(mtcars, -gear)   # drop one column
+```
+Dropped the gear column from the data set. 
+
+###Piping w Sselect 
+```{r}
+mtcars %>% 
+  select(mpg, cyl, hp)   
+```
+
+Pipe %>% takes dataset and feeds it into the select() function, to only keep mpg, cyl, and hp columns. This version reads more like a sequence of actions: “Start with mtcars, and then select these columns.”
+
+### Subset w Select 
+
+```{r}
+?gapminder
+```
+
+dataset contains specific columns: country, year, infant_mortality, and continent.
+
+```{r}
+I_Demo <- gapminder %>% 
+  select(country, year, infant_mortality, continent)
+
+head(I_Demo)
+```
+Data set now called I_Demo created from gapminder that contains columns: country, year, infant_mortality, and continent
+
+#### Practice 
+
+```{r}
+colnames(gapminder)
+```
+I will chose life_expectancy, population and year. 
+
+```{r}
+DC_Demo <- gapminder %>%
+  select(life_expectancy, population, year)
+head(DC_Demo)
+```
+
+## Filtering Rows 
+
+```{r}
+filter(mtcars, mpg >= 25)  
+```
+
+High mileage cars 
+
+### Piping w Filter 
+
+```{r}
+?murders
+
+nrow(murders)
+```
+
+there are supposed to be 50 states not 51 
+
+
+```{r}
+No_Washington <- murders %>% 
+  filter(state != "District of Columbia")
+
+nrow(No_Washington)
+```
+
+the new data set will exclude Washington DC 
+
+### Multiple Conditions w AND 
+
+#### AND, and & 
+
+```{r}
+filter(mtcars, mpg >= 25, cyl == 4)
+filter(mtcars, mpg >= 25 & cyl == 4)
+```
+
+what is the difference? 
+There is no difference: subset of the mtcars dataset that includes only rows where mpg is greater than or equal to 25 and cyl is equal to 4. The first chunk uses commas to separate conditions, while the second chunk uses the & operator to combine them. Both are valid ways to specify multiple conditions in filter().
+
+
+#### With Pipe 
+
+```{r}
+efficient <- mtcars %>%
+  filter(mpg >= 25, cyl == 4) 
+nrow(efficient)
+```
+Dataset now called efficient which include rows where mpg is greater than or equal to 25 and cyl is equal to 4.
+
+## Multiple Coniditions w OR 
+
+#### Or | and %in%
+
+```{r}
+filter(mtcars, cyl == 4 | cyl == 6)
+filter(mtcars, cyl %in% c(4, 6))
+```
+
+Both will return the same result: | = “4 cylinders or 6 cylinders.”. %in% checks whether cyl is one of the values for c(4, 6). 
+
+
+```{r}
+filter(mtcars, cyl == 4 | mpg >= 30) 
+```
+rows where either cyl is equal to 4 or mpg is greater than or equal to 30. 
+
+#### With the Pipe 
+
+```{r}
+efficient_ish <- mtcars %>%
+  filter(mpg >= 25 | cyl == 4) 
+nrow(efficient_ish) 
+```
+
+created new dataset from mtcars where mpg is greater than or equal to 25 or cyl is equal to 4. 
+
+## filter() and select()
+
+select(): changes which columns we keep 
+filter(): change which rows we keep
+
+```{r}
+?us_contagious_diseases
+```
+
+will only keep rows for: Alaska from 1980 and later, then keep only the columns year, disease, and count. Store as alaska_disease
+
+```{r}
+alaska_disease <- us_contagious_diseases %>% 
+  filter(state == "Alaska", year >= 1980) %>%   # rows
+  select(year, disease, count)                  # columns
+```
+used us_contagious_diseases, to keep rows for Alaska in 1980 or later, and trim result down 3 columns. 
+- filter() changes the number of rows. 
+- select() changes the number of columns.
+
+```{r}
+head(alaska_disease)
+```
+
+## One application 
+
+Question: Which automatic cars (am == 0) in mtcars have horsepower > 150?
+
+Goal: hp and mpg
+
+
+```{r}
+powerful_auto <- mtcars %>%
+  filter(am == 0, hp > 150) %>%
+  select(hp, mpg)
+
+head(powerful_auto)
+nrow(powerful_auto)
+```
+created a new dataset called powerful_auto from mtcars 
+- filter() keep cars that are automatic (am== 0) and have more than 150 horsepower. 
+- select() kept hp and mpg columns.
+- Results are 10 cars 
+
+
+
+
+
+
+
+

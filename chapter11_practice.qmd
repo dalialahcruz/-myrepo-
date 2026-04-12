@@ -1,0 +1,127 @@
+---
+title: "Chapter 11 Practice"
+author: "Dalialah Cruz"
+format: html
+date: "Sys.Date" 
+format: html 
+  code-fold: true
+execute: 
+  warning: true
+  message: true 
+---
+
+# Chapter 11 Pratice 
+
+## Task 0 
+
+Load packages 
+
+```{r}
+library(dslabs)
+library(dplyr)
+```
+
+## Task 1 
+
+Column Section 
+
+```{r}
+C_Overload <- select( temp_carbon, year, carbon_emissions)
+head(C_Overload)
+```
+ select() function allows me to select specific columns to keep. 
+ 
+## Task 2 
+Single-Column Dataframe 
+
+```{r}
+star_names <- stars %>%
+  select(star)
+head(star_names)
+```
+It keeps 1 column of the data frame which is stars 
+
+## Task 3 
+
+Row Filtering 
+
+```{r}
+unique(murders$state)
+
+```
+Will be removing Florida 
+
+```{r}
+No_Florida <- murders %>% 
+  filter(state != "Florida")
+unique(No_Florida$state)
+```
+
+To look over then data to see if there are any mistakes or just have a understanding of what the data includes. for this example we did not want 51 states and removed Florida. The results in excluding the row that contained Florida. 
+
+## Task 4 
+Multiple Conditions 
+
+```{r}
+?mtcars
+summary(mtcars$qsec)
+```
+
+```{r}
+Fast_n_Furious <- mtcars %>%
+  filter(am == 1, cyl == 8, qsec < 15)
+nrow(Fast_n_Furious)
+
+head(Fast_n_Furious)
+nrow(Fast_n_Furious)
+```
+to get only manual cars I used am == 1, cyl = for 8 cylinder engines and qsec is the 1/4 mile time for under 15 seconds. there are 2 cars that meet the condition. 
+
+
+## Task 5 
+
+OR Logic + Column Slice
+
+```{r}
+range(mtcars$disp)
+```
+
+disp = displacement in the dataset mtcars
+yes the cutoffs of 160 and 250 make sense because it falls between the range of the disp. 
+
+```{r}
+filtered_cars <- select(mtcars, disp < 160 | mtcars$disp > 250, 1:3)
+all(filtered_cars$disp > 250 | filtered_cars$disp < 160)
+```
+
+I used boisestate. ai to help me figure out where I went wrong. 
+I inserted my r code and it gave me 3 option on how to fix it. 
+1: 
+library(dplyr)
+filtered_cars <- mtcars %>%
+  filter(disp < 160 | disp > 250) %>%
+  select(1:3)
+  
+2: 
+filtered_cars <- select(filter(mtcars, disp < 160 | disp > 250), 1:3)
+
+3: 
+filtered_cars <- mtcars[mtcars$disp < 160 | mtcars$disp > 250, 1:3]
+
+
+reminder: filter() = choose rows based on conditions
+select() = choose columns
+
+```{r}
+filtered_cars <- mtcars %>%
+  filter(disp > 250 | disp < 160) %>%
+  select(1:3)
+all(filtered_cars$disp > 250 | filtered_cars$disp < 160)
+```
+
+all() = test whether every kept row satisfies the condition
+
+## Task 6 
+Reflection: The main difference between select/ filter() and [] is making the code easier to read and manipulate the dataset. 
+- filter() changes the number of rows. 
+- select() changes the number of columns.

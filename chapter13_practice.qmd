@@ -1,0 +1,204 @@
+---
+title: "Chapter 13 Practice"
+subtitle: "group_by() and summarize()"
+author: "Dalialah Cruz"
+date: today 
+toc: true
+toc-depth: 2
+number-sections: true 
+format:
+  html:
+    code-fold: false
+---
+
+# Task 1: Single grouping
+
+Goal: use stars, compute mean_temperature AND mean_magnitude for each type. Name the result twinkle_twinkle.
+
+```{r}
+library(dslabs) 
+library(dplyr)
+data(stars)
+?stars
+colnames(stars)
+```
+
+
+Task: compute mean_temperature AND mean_magnitude for each type. Name the result twinkle_twinkle. 
+Goal: find the mean of the types of stars in temp and magnituide. 
+
+```{r}
+twinkle_twinkle <- stars %>%
+  group_by(type) %>%
+  summarize(
+    mean_temperature = mean(temp),
+    mean_magnitude   = mean(magnitude),
+    .groups = "drop"
+    )
+```
+
+```{r}
+twinkle_twinkle
+colnames(twinkle_twinkle)
+```
+Using .groups = "drop" tells summarize() to remove all grouping after the summary operation, resulting in a plain data frame without any grouping structure.
+
+Renamed the dataset `stars` to `twinkle_twinkle`
+I renamed columns to `mean_temperature = mean(temp), mean_magnitude   = mean(magnitude)`
+the dataset now has `3` columns: **type, mean_temprature, and mean_magnitude**
+
+# Task 2: Single grouping + three stats
+
+Overall goal: Pick 1 numeric fatty acid in 🫒 olive such as palmitic, oleic, or another fatty-acid variable. Group by region then calculate the mean of your chosen fatty acid, the standard deviation of your choser fatty acid, and the number of rows in each region. Store as Olive_Garden.
+
+Goal: look at dataset of olive 
+```{r}
+data(olive)
+?olive
+colnames(olive)
+```
+
+Goal: picked `oleic`
+
+```{r}
+fatty_acid <- "oleic" 
+
+Olive_Garden <- olive %>%
+  group_by(region) %>%
+  summarize(
+    mean_value = mean(oleic),
+    sd_value   = sd(oleic), 
+    n          = n())
+```
+
+```{r}
+fatty_acid <- "palmitic" 
+
+Olive_Garden <- olive %>%
+  group_by(region) %>%
+  summarize(
+    mean_value = mean(fatty_acid),
+    sd_value   = sd(fatty_acid), 
+    n          = n()
+    )
+```
+
+```{r}
+Olive_Garden
+```
+
+ In a short comment, note the region with the highest mean value for the fatty acid you selected.
+The region with the highest mean value for the olive oleic is `Northern Italy`. 
+
+🪞 Why is region the grouping variable and the fatty acid column the summary variable?
+
+The region is a **categorical variable**, while the fatty acid is a **numeric variable**. Categorical data stays the same while the numeric varialbe can change. For example Northern Italy, has the highest mean value mean while for the region Southern Italy has the a mean value of 71.
+
+
+# Task 3: Counting unique values
+
+Question: Which function can you use to count unique values in a column?
+
+Goal: For us_contagious_diseases from dslabs, determine the number of unique diseases in the column disease.
+
+```{r}
+data("us_contagious_diseases")
+?us_contagious_diseases
+```
+
+```{r}
+unique(us_contagious_diseases$disease)
+```
+
+```{r}
+length(unique(us_contagious_diseases$disease))
+```
+There are `r length(unique(us_contagious_diseases$disease))` unique diseases within the `disease` column of the `us_contagious_diseases` dataset. They are `r unique(us_contagious_diseases$disease)`
+
+Goal: For us_contagious_diseases, determine the number of states in the column state.
+
+```{r}
+unique(us_contagious_diseases$state)
+
+```
+```{r}
+length(unique(us_contagious_diseases$state))
+```
+
+There are `r length(unique(us_contagious_diseases$state))` unique states within the `state` column of the `us_contagious_diseases` dataset. 
+
+
+
+# Task 4: Make and test a prediction
+
+Question: How many rows would you expect if each state has 6 diseases?
+- I think that there will be 6 rows 
+
+## Step 1 
+If there are 51 states in the dataset, and you assume every state has data for all 7 diseases, how many groups will group_by(state, disease) create?
+- B. 51×7=357 groups 
+there is combination of state and diseases which are 7. if there are 51 states and there are 7 diseases you would multiply. 
+
+## Step 2
+
+Goal: Use group_by() both state and disease and count() to count the number of rows for each state and disease combination. Store as categorical_counts.
+
+```{r}
+categorical_counts <- us_contagious_diseases %>%
+  group_by(state, disease) %>%
+  count()
+```
+
+```{r}
+nrow(categorical_counts)
+```
+
+`group_by` allows for unique combinations of categorical variables (tyere are two different columns for the categorical variable). 
+
+
+# Task 6: National mean counts by disease
+
+Goal: From us_contagious_diseases, calculate the national mean of count for each disease. Then keep only the three diseases with the highest national mean counts. Store as Infectious_Burden.
+
+```{r}
+Infectious_Burden <- us_contagious_diseases %>%
+  group_by(disease) %>%
+  summarize(
+    national_mean = mean(count, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(national_mean))
+```
+
+```{r}
+head(Infectious_Burden, 3)
+```
+the `head(Infectious_Burden, 3)` shows the 3  highest national mean counts which are measles, pertussis and mumps.  
+
+# Reflection: 
+
+why group_by() needs to come before summarize() when you want separate results for each group? 
+
+If I were to use summarize() it would summarize the entire dataset. group_by() allows us to pick the column or categorical data to be summarize(). For example we first look at the dataset us_contagious_diseases and pick what we want to explore --> pick the categorical data such as disease --> then we want to summarize the national mean--> we get an organized table of what we are looking for. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
