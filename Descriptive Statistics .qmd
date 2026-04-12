@@ -73,13 +73,184 @@ The `sex` column is stored as `{r} class(penguins$sex)` in R. the unique unorder
 
 # Measures of Center {#sec-center}
 
-## Count-Based Summaries
+### Length
+
+Length counts the number of values in the set of numbers. In other words, it tells us how many observations we have.
+
+Goal: Count the number of values in the mpg column of the mtcars dataset.
+
+```{r}
+n <- length(mtcars$mpg)
+```
+The `mpg` column in the `mtcars` dataset contains `{r} length(mtcars$mpg)` values.
+
+could also use: 
+```{r}
+nrow(mtcars)
+length(mtcars$mpg) 
+```
+to get the number of rows in the dataset, which should give the same result as length(mtcars$mpg) since each row has one value for mpg.
+
+### Count and mode
+
+When you want to know how often each value appears in a column, use the dplyr function count(). 
+- useful for categorical variables and discrete variables. 
+A frequency table shows how many times each unique value appears.
+
+The mode is the value that appears most often. 
+
+```{r}
+cyl_counts <- mtcars %>%
+  count(cyl)
+cyl_counts
+```
+n is the number of times that each unique value appears in the cyl column. 
+- 8 cylinders occur most frequently (14 times) in the cyl column of the mtcars dataset.
+
+What is the difference between length() sum() and count()?
+
+- length() counts the number of values in a column,
+
+- sum() adds up the values in a column, and
+
+- count() counts the frequency of each unique value in a categorical column.
+
+### Count-Based Summaries
+
+Goal: identify which variables make sense for count-based summaries and begin writing the Count-Based Summaries section of your Data Understanding Notebook.
+
+### review columns of penguins
+
+```{r}
+glimpse(penguins) 
+```
+```{r}
+length(penguins$bill_length_mm)
+```
+The `bill_length_mm` column in the `penguins` dataset contains `{r} length(penguins$bill_length_mm)` observations.
+
+🗣 I chose `bill_length_mm` for `length()` because it is a numerical + continuous variable. It makes sense to use length because it report how many values are in the dataset. 
+
+### create frequency table 
+Goal: Use count() to create a frequency table for one appropriate column (your choice) from the penguins dataset.
+
+```{r}
+penguin_counts <- penguins %>%
+  count(year)
+
+penguin_counts
+```
+Goal:  Comment on the frequency table you created. What does it tell you about the distribution of values in that column?
+
+The most common value in the `year` column is 2009 with `{r} max(penguin_counts$n)` observations.
+
+I chose `year` for `count()` because it is a discrete variable. It makes sense to use count because we want to see how many penguins were observed in each year. In 2007 there were a total of 110, 2008 there was 114 and 2009 there were 120 penguins. 
+
+
+```{r}
+penguin_counts <- penguins %>%
+  count(species)
+
+penguin_counts
+```
+
+
+### Identify mode
+Goal: Comment on the frequency table you created. What does it tell you about the distribution of values in that column?
+
+The most common value in the `species` column is Adelie with `{r} max(penguin_counts$n)` observations.
+
+
+## Median Notes 
+Median: middle value of a set of numbers when they are arranged in order. 
+- useful when the data may contain unusually high or low values.
+
+Goal example: how to write the median calculation mathematically.
+$$
+\text{median} = x_{(\frac{n+1}{2})}
+$$
+
+$$
+\text{median} = \frac{x_{(\frac{n}{2})} + x_{(\frac{n}{2}+1)}}{2}
+$$
+
+Goal: Calculate the median of the mpg column in the mtcars dataset.
+
+```{r}
+print(mtcars$mpg)
+```
+
+### Sort data 
+
+```{r}
+sorted_data <- sort(mtcars$mpg)  
+sorted_data
+```
+The `mpg` column in the `mtcars` dataset sorted in ascending order is: `{r} sorted_data`.
+
+### Size of sample 
+
+```{r}
+length(sorted_data)
+```
+There are `{r} length(sorted_data)` values.
+
+### Calculate the median for an even number of values
+
+```{r}
+median_value <- (sorted_data[16] + sorted_data[17]) / 2
+median_value
+```
+
+
+Goal: Use median() function to find the middle of the distribution of the mpg column in the mtcars dataset.
+
+```{r}
+median(mtcars$mpg)
+```
+
+The median of the `mpg` column in the `mtcars` dataset is `{r} median(mtcars$mpg)`.
 
 ## Median
+Goal: choose one numerical measurement from the penguins dataset and explain why median is an appropriate measure of center for that variable
+
+Goal:  Calculate the median of the body_mass_g column in the penguin dataset 
+
+```{r}
+median(penguins$body_mass_g, na.rm = TRUE)
+```
+The median of the `body_mass_g` column in the `penguins` dataset is `{r} median(penguins$body_mass_g, na.rm = TRUE)`.
+
+I chose the `body_mass_g` variable from the `penguins` dataset to describe with the median because it is a numerical measurement that may contain outliers. The median is a better measure of center for this variable because it is not affected by extreme values, unlike the mean. Using the median allows us to get a more accurate representation of the typical value in the dataset for this variable.
 
 ## Mean
+Goal: Use the mean() function to calculate the average of your chosen variable.
+```{r}
+mean(penguins$body_mass_g, na.rm = TRUE)
+```
+
+ The mean of the `body_mass_g` column in the `penguins` dataset is
+`{r} mean(penguins$body_mass_g, na.rm = TRUE)`.
+
+I chose the `body_mass_g` variable from the `penguins` dataset to describe with the mean because it is a numerical variable. The mean is a good measure of center for this variable because it takes into account all values in the dataset and provides an average that represents the typical value. 
 
 ## Measures of Spread
+
+Goal: Use logical subsetting to calculate the mean or median for two different categories from your grouping variable.
+
+```{r}
+median(penguins$body_mass_g[penguins$species == "Adelie"], na.rm = TRUE)
+median(penguins$body_mass_g[penguins$species == "Chinstrap"], na.rm = TRUE)
+```
+
+```{r}
+mean(penguins$body_mass_g[penguins$species == "Adelie"], na.rm = TRUE)
+mean(penguins$body_mass_g[penguins$species == "Chinstrap"], na.rm = TRUE)
+```
+
+The median `body_mass_g` for `Adelie` penguins is `{r} median(penguins$body_mass_g[penguins$species == "Adelie"], na.rm = TRUE)`, while the median for `Chinstrap` penguins is `{r} median(penguins$body_mass_g[penguins$species == "Chinstrap"], na.rm = TRUE)`.
+
+I compared body_mass_g and species. The group that had the larger center is Chinstrap species.
 
 # Part 3
 
@@ -202,18 +373,197 @@ all of the columns
 summary(penguins$flipper_length_mm)
 ```
 
-I only piked a column. 
+I focused on flipper_length_mm column to examine the distribution of penguin flipper lengths.
+The five-number summary results: the minimum (Q1) value is 172 mm, the median is 197 mm, and the maximum (Q3) is 231 mm. 
 
-In the `flipper_length_mm` column, the minimum value is 172, the median is 59, and the maximum is 231 The first and third quartiles show where the middle half of the data falls. This summary gives me a quick picture of both center and spread in this variable.
+In this daataset the penguin flippers range about 197.0 mm, with the middle 50% of penguins having flipper lengths between Q1 (190.0) and Q3 (213.0). The median of 197mm suggests that half the penguins have flippers shorter than this length, while half have longer flippers. This summary provides a clear picture of both the central tendency and variability in flipper length across the penguin species in the dataset.
+
+
 
 # Early Takeaways
 
 
 For the `flipper_length_mm` variable, I think the most useful measure of spread is summary I chose this measure because it summarizes the data for column flipper_length_mm`. 
 
-
+I learned that you can go to tools --> click Global Options --> then click Appearance to change the font + font size + how zoomed in you cant your space to be. 
 
 #Part 4 
+
+## Load Data 
+
+```{r}
+library(tidyverse)
+library(palmerpenguins)
+data(penguins)
+```
+
+## Select Columns and filtering rows 
+
+Goal: select columns of a data frame, use select(). The first argument to this function is the data frame (penguins), and the subsequent arguments are the columns to keep.
+
+```{r}
+penguins_select <- penguins %>%
+  select(species, island, bill_length_mm, bill_depth_mm)
+```
+
+Goal: select all columns except certain ones, put a “-” in front of the variable to exclude it.
+
+```{r}
+head(select(penguins, -year, -species))
+```
+
+Goal: To choose rows based on a specific criterion, use filter()
+
+```{r}
+unique(penguins$island)
+unique(penguins$species)
+unique(penguins$sex)
+unique(penguins$year)
+range(penguins$bill_length_mm, na.rm = TRUE)
+range(penguins$bill_depth_mm, na.rm = TRUE)
+range(penguins$flipper_length_mm, na.rm = TRUE)
+range(penguins$body_mass_g, na.rm = TRUE)
+```
+```{r}
+nrow(penguins)
+```
+
+```{r}
+penguins_filter <- penguins %>%
+  filter(island == "Torgersen")
+```
+
+
+```{r}
+penguins_filter <- penguins %>%
+  filter(year == 2007)
+```
+
+```{r}
+head(penguins_filter)
+```
+
+```{r}
+nrow(penguins_filter)
+```
+What do you notice about the data frame after filtering? How does it differ from the original penguins data frame?
+
+the original dataset include all the rows which are 344 compared to when we use the `fliter()` which our result is 110. 
+
+## Mutate
+
+Goal: To create a new column using mutate() and calculation:
+
+```{r}
+penguins_mutate <- penguins %>%
+  mutate(body_mass_kg = body_mass_g / 1000)
+```
+
+
+```{r}
+head(penguins_mutate)
+```
+
+What do you notice about the data frame after mutating? What new information does the column provide?
+Mutate will add another column which we named `body_mass_kg`. 
+
+
+Goal: To remove rows with NA values in the new column, we can use filter() after mutate().
+
+```{r}
+penguins_mutate_filter <- penguins %>%
+  filter(!is.na(body_mass_g)) %>%
+  mutate(body_mass_kg = body_mass_g / 1000, 
+         body_mass_lb = body_mass_kg * 2.2) 
+```
+
+## Task 2
+
+Select, filter, and mutate the penguins data frame to create a new data frame that contains only the variables and rows you want to analyze.
+
+Goal: Choose 3 variables to include in your new data frame. You can select specific columns, filter rows based on certain criteria, and create new columns using `mutate()` if needed.
+
+```{r}
+penguins_wrangled <- penguins %>%
+    filter(!is.na(body_mass_g)) %>%
+    mutate(body_mass_kg = body_mass_g/ 1000) %>%
+    filter(body_mass_kg > 5) %>%
+    select(species, body_mass_kg, year)
+```
+
+```{r}
+head(penguins_wrangled)
+nrow(penguins_wrangled)
+```
+What variables did you choose to include in your new data frame?
+`species, body_mass_kg, year`
+
+Why did you select those variables? 
+- species is categorical
+- body_mass_kg is numerical variable 
+- year is the categorical  
+
+
+What criteria did you use to filter the rows?
+we did not want any missing values `filter(!is.na(body_mass_g)`. 
+Did you create any new columns using mutate()? 
+we converted `body_mass_g` to `body_mass_kg` to round to the nearest 10th. 
+
+
+## Task 3 Summarize 
+
+```{r}
+#| label: tbl-penguins-summary
+#| tbl-cap: "Mean, Median, SD of bill depth by year"
+
+# ⚡ Type code here
+penguins_table <- penguins %>%
+  filter(!is.na(bill_depth_mm)) %>%
+  group_by(year) %>%
+  summarize(
+    mean_bill_depth_mm = mean(bill_depth_mm),
+    median_bill_depth_mm = median(bill_depth_mm),
+    sd_bill_depth_mm     = sd(bill_depth_mm),
+    num_cases          = n(),
+    .groups = "drop"
+  )
+
+knitr::kable(penguins_table, digits = 1)
+```
+
+knitr::kable(penguins_table, digits = 1)
+knitting, function, data frame rounding 
+
+Table @tbl-penguins-summary shows that year 2007 there were 109 penguins, the mean bill depth was 17.4 mm, with a median of 17.9 and the standard deviation is 2.1. In the year 2008 there were 114 penguins with a mean of 16.9, median of 17 and the SD is 2. In the year 2009, there were 119 penguins. The mean depth is 17.1, the median is 17.1 and SD of 1.8. 
+
+
+## Task 4 
+What was the heaviest animal measured in each year? Return the columns `year`, `island`, `species`, and `body_mass_g`.
+
+```{r}
+penguins_analysis <- penguins %>%
+    filter(!is.na(body_mass_g)) %>%
+    group_by(year) %>%
+    filter(body_mass_g == max(body_mass_g)) %>%
+    select("Year" = year, "Island" = island, "Species" = species, "Body Mass G" = body_mass_g) %>%
+    arrange(Year)
+```
+
+```{r}
+penguins_analysis
+```
+
+
+What does the output show? 
+The island Biscoe has the most heaviest animals. The penguins in this island are Gentoo. In 2007 the heaviest reported animal for body mass grams was 6300, in 2008 to 2009 it was 6000. 
+
+
+
+
+
+
+
+
 
 
 
